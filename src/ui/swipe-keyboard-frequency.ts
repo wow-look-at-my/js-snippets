@@ -1,3 +1,7 @@
+/** Common-word ranks for <swipe-keyboard>, a value of zero is the most
+ * common. Source: https://github.com/first20hours/google-10000-english.
+ * That data permits personal and research use. It is not cleared for
+ * commercial use. */
 const FREQ: Map<string, number> = new Map([
   ["the",0],
   ["of",1],

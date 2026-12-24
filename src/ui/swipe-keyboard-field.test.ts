@@ -3,7 +3,8 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { applyBackspace, applyInsertion, KeyboardSession, type TextSink } from "./field.ts";
+import { applyBackspace, applyInsertion, KeyboardSession } from "./swipe-keyboard-field.ts";
+import type { TextSink } from "./swipe-keyboard-field.ts";
 
 function makeSink(initial = ""): { sink: TextSink; state: { value: string; caret: number } } {
   const state = { value: initial, caret: initial.length };

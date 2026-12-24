@@ -1,5 +1,4 @@
-// Dictionary loader for the swipe keyboard,.js).
-import { downloadFile } from "../api.ts";
+/** Dictionary loader and packed-trie decoder for <swipe-keyboard>. */
 
 export interface LoadProgress {
   phase: "download" | "decode" | "done";
@@ -13,7 +12,8 @@ export async function loadDictionary(
   url: string,
   onProgress?: (p: LoadProgress) => void,
 ): Promise<string[]> {
-  const res = await downloadFile(url);
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`GET ${url}: ${res.status}`);
   const total = parseInt(res.headers.get("content-length") || "0", 10);
   const body = res.body;
   let data: Uint8Array;
@@ -73,19 +73,14 @@ export function decompress(data: Uint8Array): string[] {
   return result;
 }
 
-// Module-level cache: the dictionary loads once per page even if the keyboard is hidden and re-shown.
-let wordsPromise: Promise<string[]> | null = null;
+const cache = new Map<string, Promise<string[]>>();
 
-// loadWordsCached fetches and decodes the dictionary at most once. The URL is
-// passed per call so tests can point at a fixture. In the app it is the
-// bundled /assets/words.bin served beside app.js.
+/** loadDictionary, one time per URL. A failed load leaves the cache, so the next call tries again. */
 export function loadWordsCached(url: string, onProgress?: (p: LoadProgress) => void): Promise<string[]> {
-  if (!wordsPromise) {
-    wordsPromise = loadDictionary(url, onProgress).catch((err) => {
-      // A failed fetch must not poison the cache: retry on the next show.
-      wordsPromise = null;
-      throw err;
-    });
-  }
-  return wordsPromise;
+  const known = cache.get(url);
+  if (known) return known;
+  const words = loadDictionary(url, onProgress);
+  cache.set(url, words);
+  words.catch(() => cache.delete(url));
+  return words;
 }

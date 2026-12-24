@@ -1,5 +1,4 @@
-// Word matcher for the swipe keyboard — TypeScript port of
-// scratch/scratchpads/swipe-keyboard/matcher.js.
+/** Ranks dictionary words against a swipe path for <swipe-keyboard>. One dictionary per page: initMatcher replaces it. */
 
 export interface KeyPosition {
   cx: number;

@@ -1,30 +1,22 @@
-// Oracle test for the ported swipe-keyboard matcher, in the style of the
-// scratchpad's smoke.mjs. The REAL words.bin is downloaded through the real
-// loader. The matcher is initialized with the real frequency map.
-// Deterministic seeded gestures are synthesized over the shipped QWERTY
-// layout math (computeQwertyLayout) and folded by the shipped GestureTracker.
-// Nothing here re-implements the code under test.
+// Oracle test: seeded gestures over the real dictionary, through the shipped layout, tracker and loader.
 
 import { test, before } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { loadDictionary } from "./dictionary.ts";
-import { findMatches, findMatchesReference, initMatcher } from "./matcher.ts";
-import FREQ from "./frequency.ts";
-import { computeQwertyLayout, GestureTracker } from "./gesture.ts";
-import { KeyboardSession, type TextSink } from "./field.ts";
+import { loadDictionary, loadWordsCached } from "./swipe-keyboard-dictionary.ts";
+import { findMatches, findMatchesReference, initMatcher } from "./swipe-keyboard-matcher.ts";
+import FREQ from "./swipe-keyboard-frequency.ts";
+import { computeQwertyLayout, GestureTracker } from "./swipe-keyboard-gesture.ts";
+import { KeyboardSession } from "./swipe-keyboard-field.ts";
+import type { TextSink } from "./swipe-keyboard-field.ts";
 
-// Serve loadDictionary the local words.bin instead of a network fetch —
-// same bytes and the same loader path the app uses.
 const KEY_W = 42,
   KEY_H = 56,
   GAP = 5;
 const keyPositions = computeQwertyLayout(KEY_W, KEY_H, GAP);
 const keyRadius = Math.min(KEY_W, KEY_H) * 0.55;
 
-// Deterministic gesture simulator, mirroring the scratchpad's demo playback /
-// smoke.mjs: Box–Muller noise over an LCG, inertia-smoothed steering
-// between the word's letter-key waypoints.
+// Gesture simulator: seeded noise, and smoothed steering between the letter keys of the word.
 let seed = 1;
 function rand(): number {
   seed = (seed * 1664525 + 1013904223) & 0x7fffffff;
@@ -93,7 +85,7 @@ const ACCURACIES = [0.9, 0.7];
 const gestures: Gesture[] = [];
 
 before(async () => {
-  const wordsBin = await readFile(new URL("./words.bin", import.meta.url));
+  const wordsBin = await readFile(new URL("./swipe-keyboard-words.bin", import.meta.url));
   globalThis.fetch = (() =>
     Promise.resolve(new Response(new Uint8Array(wordsBin)))) as typeof globalThis.fetch;
 

@@ -1,4 +1,4 @@
-// Text-field model for the swipe keyboard.
+/** Text-field editing model for <swipe-keyboard>. */
 
 // The minimal surface the keyboard needs from a focused text field.
 export interface TextSink {
@@ -37,8 +37,7 @@ export function applyBackspace(
 // field: char/space/punct insertion, word-wise backspace, and the
 // suggestion flow (a swiped word is inserted optimistically; picking a
 // different suggestion replaces it; backspace right after a swipe removes
-// the whole word). Ported from the output-panel logic in the scratchpad's
-// swipe-keyboard.js, generalized over TextSink instead of one fixed element.
+// the whole word).
 export class KeyboardSession {
   private lastInsertedWord: string | null = null;
   private readonly sink: TextSink;
@@ -75,10 +74,8 @@ export class KeyboardSession {
     this.lastInsertedWord = word;
   }
 
-  // backspace removes the just-accepted word wholesale when it is still the
-  // tail before the caret. Otherwise it deletes the previous "word run" (back
-  // to the space). This happens when the caret sits at a word boundary —
-  // mirroring the scratchpad's word-wise delete — and a single char else.
+  // backspace removes the word that acceptWord typed. After a space it
+  // removes the word. Anywhere else it removes one character.
   backspace(): void {
     const value = this.sink.getValue();
     let start = this.sink.getSelectionStart();

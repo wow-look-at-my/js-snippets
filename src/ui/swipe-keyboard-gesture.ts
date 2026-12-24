@@ -1,6 +1,6 @@
-// Gesture math for the swipe keyboard — pure, DOM-free functions.js) so both the Preact component and the node tests run the same code.
+/** Key layout and gesture math for <swipe-keyboard>. No DOM. */
 
-import type { KeyPositions, PathPoint } from "./matcher.ts";
+import type { KeyPositions, PathPoint } from "./swipe-keyboard-matcher.ts";
 
 // QWERTY layout; row index doubles as the vertical band and row offsets
 // stagger the home rows like a physical keyboard.
