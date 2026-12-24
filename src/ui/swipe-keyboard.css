@@ -1,0 +1,135 @@
+/* <swipe-keyboard> shadow-DOM styles. Every color is a --swipe-keyboard-* custom property, which inherits through the shadow boundary. */
+
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 320px;
+  user-select: none;
+  -webkit-user-select: none;
+
+  --swipe-keyboard-bg: #08090c;
+  --swipe-keyboard-key-bg: #15171c;
+  --swipe-keyboard-key-active-bg: rgba(240, 165, 0, 0.16);
+  --swipe-keyboard-border: #2c3341;
+  --swipe-keyboard-fg: #d5dae4;
+  --swipe-keyboard-muted: #8b93a3;
+  --swipe-keyboard-accent: #f0a500;
+  --swipe-keyboard-trail: #f0a500;
+  --swipe-keyboard-font: ui-monospace, monospace;
+
+  background: var(--swipe-keyboard-bg);
+  color: var(--swipe-keyboard-fg);
+  font-family: var(--swipe-keyboard-font);
+}
+
+:host([hidden]),
+[hidden] {
+  display: none !important;
+}
+
+.bar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 8px;
+  overflow-x: auto;
+}
+
+.hint {
+  padding: 0 4px;
+  color: var(--swipe-keyboard-muted);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.chip,
+.key {
+  border: 1px solid var(--swipe-keyboard-border);
+  background: var(--swipe-keyboard-key-bg);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.chip {
+  flex-shrink: 0;
+  padding: 4px 12px;
+  border-radius: 14px;
+  font-size: 14px;
+}
+
+.word:first-child,
+.active {
+  border-color: var(--swipe-keyboard-accent);
+  background: var(--swipe-keyboard-key-active-bg);
+  color: var(--swipe-keyboard-accent);
+}
+
+.dismiss {
+  margin-left: auto;
+}
+
+.surface {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  touch-action: none;
+}
+
+.trail {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.keys {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 8px;
+}
+
+.row {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  min-height: 0;
+}
+
+/* The stagger of a physical keyboard: half a key each side, then one and a half. */
+.row:nth-child(2) {
+  padding: 0 5%;
+}
+
+.row:nth-child(3) {
+  padding: 0 15%;
+}
+
+.key {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  border-radius: 5px;
+  font-size: 18px;
+}
+
+.space-key {
+  flex: 5;
+  color: var(--swipe-keyboard-muted);
+  font-size: 13px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.enter-key,
+.backspace-key {
+  flex: 1.5;
+}

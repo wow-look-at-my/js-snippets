@@ -1,12 +1,7 @@
 // Browser check for <perf-graph>'s STACKED mode on the REAL element.
 
-// Node's ESM resolver ignores NODE_PATH, and playwright is preinstalled globally rather than depended on here.
-import { createRequire } from 'node:module';
-const { chromium } = createRequire(import.meta.url)('playwright');
-import { pathToFileURL } from 'node:url';
-import { resolve } from 'node:path';
+import { finish, openGallery } from './gallery-browser.mjs';
 
-const file = process.argv[2] ?? 'showcase/dist/index.html';
 const out = process.argv[3] ?? 'showcase/dist/perf-graph-stacked.png';
 /** Past the 6s mark the gallery adds its late band, which is a case to see. */
 const SETTLE_MS = Number(process.env.PERF_GRAPH_SETTLE_MS ?? 8000);
@@ -16,16 +11,8 @@ const check = (ok, what) => {
 	if (!ok) failures.push(what);
 };
 
-const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1280, height: 1400 }, deviceScaleFactor: 2 });
-const errors = [];
-page.on('console', (m) => {
-	if (m.type() === 'error') errors.push(m.text());
-});
-page.on('pageerror', (e) => errors.push(String(e)));
-
 // The gallery shows only the section its hash names, and a hidden section never draws: its canvases are out of view.
-await page.goto(`${pathToFileURL(resolve(file)).href}#perf-graph`, { waitUntil: 'load' });
+const { browser, page, errors } = await openGallery('#perf-graph', { viewport: { width: 1280, height: 1400 }, deviceScaleFactor: 2 });
 await page.waitForTimeout(SETTLE_MS);
 
 const report = await page.evaluate(() => {
@@ -88,12 +75,5 @@ const section = await page.$('#perf-graph');
 if (section) await section.screenshot({ path: out });
 else failures.push('no #perf-graph section in the gallery');
 
-await browser.close();
-
-if (errors.length > 0) failures.push('page errors:\n    ' + errors.slice(0, 5).join('\n    '));
-if (failures.length > 0) {
-	console.error('check-perf-graph FAILED:\n  ' + failures.join('\n  '));
-	process.exit(1);
-}
-console.log(`check-perf-graph OK (wrote ${out})`);
 console.log(JSON.stringify(report, null, 2));
+await finish(browser, errors, failures);
