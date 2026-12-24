@@ -139,6 +139,26 @@ test("every noisy gesture finds its word within the top-5 suggestions", () => {
   }
 });
 
+test("the cached loader fetches a URL one time, and tries again after a failure", async (t) => {
+  const real = globalThis.fetch;
+  t.after(() => {
+    globalThis.fetch = real;
+  });
+  let calls = 0;
+  let up = false;
+  globalThis.fetch = (() => {
+    calls++;
+    // One word, "a": the count, then one edge that ends a word and is the last sibling.
+    return Promise.resolve(up ? new Response(new Uint8Array([1, 0, 0, 0, 0xa0])) : new Response("", { status: 503 }));
+  }) as typeof globalThis.fetch;
+
+  await assert.rejects(loadWordsCached("https://words.test/a"), /503/);
+  up = true;
+  assert.deepEqual(await loadWordsCached("https://words.test/a"), ["a"]);
+  assert.deepEqual(await loadWordsCached("https://words.test/a"), ["a"]);
+  assert.equal(calls, 2);
+});
+
 test("a swipe-resolved word is routed into the focused field's model", () => {
   // Full path end to end: real dictionary + matcher resolve a real swipe.
   seed = ("hello".charCodeAt(0) * 7919 + "hello".length * 104729 + 100) & 0x7fffffff;
