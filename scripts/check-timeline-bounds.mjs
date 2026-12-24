@@ -1,20 +1,10 @@
 // Browser check for <timeline-view>'s static bounds, against the built gallery.
 
-// Node's ESM resolver ignores NODE_PATH, and playwright is preinstalled globally rather than depended on here.
-import { createRequire } from 'node:module';
-const { chromium } = createRequire(import.meta.url)('playwright');
-import { pathToFileURL } from 'node:url';
-import { resolve } from 'node:path';
+import { finish, openGallery } from './gallery-browser.mjs';
 
-const file = process.argv[2] ?? 'showcase/dist/index.html';
 const outDir = process.argv[3] ?? '.';
 
-const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1500, height: 1400 }, deviceScaleFactor: 2 });
-const errors = [];
-page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-page.on('pageerror', (e) => errors.push(String(e)));
-await page.goto(pathToFileURL(resolve(file)).href, { waitUntil: 'load' });
+const { browser, page, errors } = await openGallery('', { viewport: { width: 1500, height: 1400 }, deviceScaleFactor: 2 });
 await page.waitForTimeout(4000);
 
 const fail = [];
@@ -208,16 +198,4 @@ for (const id of ['static', 'floor', 'subspans']) {
 	const el = await page.$('#' + id);
 	await el.screenshot({ path: `${outDir}/timeline-${id}.png` });
 }
-await browser.close();
-
-// A page error means the checks above ran against a half-upgraded component
-// — the exact failure the gallery exists to catch.
-if (errors.length > 0) {
-	console.error('page errors:\n  ' + errors.slice(0, 5).join('\n  '));
-	process.exit(1);
-}
-if (fail.length > 0) {
-	console.error('FAILED:\n  ' + fail.join('\n  '));
-	process.exit(1);
-}
-console.log('\nall checks passed');
+await finish(browser, errors, fail);

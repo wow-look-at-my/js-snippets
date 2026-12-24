@@ -26,6 +26,7 @@
 				<a href="#perf-graph">&lt;perf-graph&gt;</a>
 				<a href="#bar-chart">&lt;bar-chart&gt;</a>
 				<a href="#fit-label">fitLabel</a>
+				<a href="#swipe-keyboard">&lt;swipe-keyboard&gt;</a>
 			</nav>
 		</header>
 		<main>
@@ -231,6 +232,19 @@
 					The shortest form is cut at the edge when even it does not fit: no fade, no ellipsis.
 				</p>
 				<div id="demo-fit-label" class="fit-rows"></div>
+			</section>
+			<section id="swipe-keyboard">
+				<h2>&lt;swipe-keyboard&gt;</h2>
+				<p class="hint">
+					Swipe across the letters of a word, or tap. The gallery has no network, so these use a
+					short word list: hello, help, world, word, swipe, type, through, though.
+				</p>
+				<textarea id="demo-swipe-field" class="swipe-field" rows="2" inputmode="none"></textarea>
+				<swipe-keyboard id="demo-swipe"></swipe-keyboard>
+				<h3>under a scaled ancestor <span class="sub">(the trail must stay under the finger)</span></h3>
+				<div class="swipe-scaled"><swipe-keyboard id="demo-swipe-scaled"></swipe-keyboard></div>
+				<h3>retheme, no dismiss listener <span class="sub">(so no dismiss button)</span></h3>
+				<swipe-keyboard id="demo-swipe-light" class="light"></swipe-keyboard>
 			</section>
 		</main>
 		<script type="module" src="./main.ts"></script>

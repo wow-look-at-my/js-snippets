@@ -15,6 +15,7 @@ import { mountDagViewDemo } from './dag-view-demo.ts';
 import { mountPerfGraphDemo } from './perf-graph-demo.ts';
 import { mountBarChartDemo } from './bar-chart-demo.ts';
 import { mountFitLabelDemo } from './fit-label-demo.ts';
+import { mountSwipeKeyboardDemo } from './swipe-keyboard-demo.ts';
 import PAGE_CSS from './page.css';
 import { installTabs } from './tabs.ts';
 
@@ -31,6 +32,7 @@ installTabs();
   mountPerfGraphDemo();
   mountBarChartDemo();
   mountFitLabelDemo();
+  mountSwipeKeyboardDemo();
 }
 
 const SEC = 1_000;
