@@ -102,7 +102,16 @@ On-screen QWERTY keyboard as a <swipe-keyboard> custom element. The user swipes 
   kb.addEventListener('dismiss', () => kb.remove())
   document.body.append(kb)
 
-Properties: field. HTMLInputElement | HTMLTextAreaElement | null — the target. words: string[] | null — a dictionary to use in place of the built-in one, lower-case a-z. status (read-only). 'loading' | 'ready' | 'error', reflected to the `status` attribute. Taps type in every state. A swipe needs 'ready'. A failed load shows in the bar and tries again every few seconds.
+```ts
+field: HTMLInputElement | HTMLTextAreaElement | null  // the target
+words: string[] | null                                // replaces the built-in dictionary; lower-case a-z
+readonly status: 'loading' | 'ready' | 'error'        // reflected to the `status` attribute
+// theme
+--swipe-keyboard-bg --swipe-keyboard-key-bg --swipe-keyboard-key-active-bg --swipe-keyboard-border --swipe-keyboard-fg
+--swipe-keyboard-muted --swipe-keyboard-accent --swipe-keyboard-trail --swipe-keyboard-font
+```
+
+Taps type in every state. A swipe needs `ready`. A failed load shows in the bar, and the element tries again on a fixed interval.
 
 Attribute: words-url — a packed dictionary file, in place of ui/swipe-keyboard-words.bin (1 MB, fetched when the element connects, one time per page). It is read when a load starts.
 
@@ -114,10 +123,25 @@ Size: 320px high by default, and it fills any height that the page sets. It work
 
 Types: SwipeKeyboardElement, SwipeKeyboardField, SwipeKeyboardStatus
 
-### ui/swipe-keyboard-matcher.js, ui/swipe-keyboard-gesture.js, ui/swipe-keyboard-field.js, ui/swipe-keyboard-dictionary.js, ui/swipe-keyboard-frequency.js
-The parts of <swipe-keyboard>, with no DOM except domTextSink. Unit-tested under node.
+### ui/swipe-keyboard-*.js
+The parts of <swipe-keyboard>, with no DOM except domTextSink. Unit-tested under node. The source data of the word ranks is not cleared for commercial use.
 
-matcher: initMatcher(words, frequencyMap?) indexes a dictionary. findMatches(touchedKeys, path, keyPositions, proximity?, anchors?) → string[] — a bounded number of words, best first. findMatchesReference is the slow oracle that the tests compare it with. gesture. Its source data is not cleared for commercial use.
+```ts
+// ui/swipe-keyboard-matcher.js
+initMatcher(words: string[], ranks?: Map<string, number>): void  // one dictionary per page
+findMatches(touchedKeys: string[], path: PathPoint[], keys: KeyPositions, proximity?: KeyProximity, anchors?: string[]): string[]  // top 5, best first
+findMatchesReference(...same): string[]  // slow oracle for the tests
+// ui/swipe-keyboard-gesture.js
+class GestureTracker { constructor(keys: KeyPositions, keyRadius: number); record(x, y, t?): string | null; anchors(): string[]; path; touchedKeys; proximity }
+extractAnchors, nearestLetterKey, computeQwertyLayout, isLetterKey, LETTER_ROWS, BOTTOM_ROW
+// ui/swipe-keyboard-field.js
+class KeyboardSession { constructor(sink: TextSink); insertText(text); acceptWord(word); backspace() }
+domTextSink(el: HTMLInputElement | HTMLTextAreaElement): TextSink
+// ui/swipe-keyboard-dictionary.js
+loadDictionary(url, onProgress?): Promise<string[]>, loadWordsCached(url, onProgress?): Promise<string[]>, decompress(bytes: Uint8Array): string[]
+// ui/swipe-keyboard-frequency.js
+default: Map<string, number>  // word -> rank, 0 is the most common
+```
 
 ### ui/combobox.js
 Custom `<select>` dropdown replacement for browsers whose native dropdown is broken or unusable — the motivating case is Tesla's in-car browser. This renders the native dropdown in a separate OS window the page never captures. As a result, the option list is invisible. Replaces a `<select>` with an in-page popup listbox built from ordinary DOM and appended to `<body>`, so no native dropdown is ever opened. The original `<select>` stays in the DOM as the model: it is hidden. However, it keeps its value, and choosing an option sets that value and dispatches `input` + `change`, so any existing listener (or framework, e.g. lil-gui) runs unchanged.
