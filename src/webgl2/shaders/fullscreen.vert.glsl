@@ -1,5 +1,3 @@
-// fullscreen.vert.glsl holds the fullscreen vert code.
-
 #version 300 es
 // Fullscreen triangle from gl_VertexID — no vertex buffer needed.
 out vec2 vUv;
