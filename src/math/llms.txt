@@ -75,6 +75,35 @@ Exports:
 - fitPlane(points) -> PlaneFit | null -- normal is the smallest-eigenvalue direction, through the centroid. Null for collinear points.
 - fitOrthoLine3(points) -> OrthoLineFit3 | null -- direction is the largest-eigenvalue direction. The rms is the orthogonal point-to-line distance.
 
+### math/nonlinear-least-squares.js
+Levenberg-Marquardt: finds the parameters that minimise the sum of squared residuals of any function. Pure, no DOM/GPU. For a residual that is linear in the parameters use solveLeastSquares.
+
+Types:
+
+```ts
+NonlinearFitOptions = { step?: number; maxSteps?: number; tolerance?: number };
+NonlinearFit = { x: VecN; residuals: VecN; rms: number; steps: number };
+```
+
+Exports:
+- fitNonlinear(residualsAt, start, options?) -> NonlinearFit -- `residualsAt(x)` returns the residual vector at the parameters x, always at the same length. Slopes come from forward differences of size `step` (default 1e-5), so scale the parameters to a similar size. Stops after `maxSteps` (default 60), or when a step gains less than the `tolerance` fraction (default 1e-8). The result is never worse than the start. Throws when the residuals at the start are not finite.
+
+### math/bisect.js
+Root finding by bisection. Pure.
+
+Exports:
+- bisect(f, lo, hi) -> number -- a point in [lo, hi] where f changes sign, to full floating-point precision. Throws a RangeError when f has the same sign at both ends.
+
+### math/bezier.js
+Cubic Bezier curves in the plane. All functions return new values, no mutation.
+
+Type: CubicBezier = readonly [Vec2, Vec2, Vec2, Vec2] -- start, control points, end.
+
+Exports:
+- evalCubic(curve, t) -> Vec2
+- cubicThrough(points) -> CubicBezier -- the curve that PASSES THROUGH multiple points, at t = 0, 1/3, 2/3 and a lower count.
+- sampleCubic(curve, count) -> Vec2[] -- points at equal steps of t, both ends included. Throws on a count that is not an integer of at least 2.
+
 ### math/cylinder-fit.js
 Least-squares infinite-cylinder fit to a 3D point cloud (Eberly's formulation), minimising mean((|P(X-C)|^2 - r^2)^2). For a FIXED axis the centre and radius have a closed form, so the fit reduces to a search over directions. The search is a deterministic Hammersley hemisphere sweep (W and -W are the same cylinder) plus a local pattern search. The sweep is what handles a SHORT wide cylinder. That cloud is flat, so its principal axis is perpendicular to the true axis, and a local-only search fails there.
 
